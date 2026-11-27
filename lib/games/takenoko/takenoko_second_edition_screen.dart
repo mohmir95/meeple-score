@@ -21,6 +21,7 @@ class TakenokoSecondEdition {
         'plotsReturn',
         'gardener',
         'irrigation',
+        'rain',
         'clouds',
         'improvementMove',
       ],

@@ -8,10 +8,11 @@ import '../../domain/models/game_status.dart';
 import '../../domain/models/player.dart';
 import '../../domain/models/player_score.dart';
 import '../century/century_widgets.dart';
-import 'takenoko_how_to_play_screen.dart';
+import 'takenoko_reference_sheet_screen.dart';
 import 'takenoko_scoring_hints_screen.dart';
 import 'takenoko_second_edition_screen.dart';
 import 'takenoko_setup_hints_screen.dart';
+import 'takenoko_starting_resources_screen.dart';
 
 /// Takenoko offers setup, rules and scoring help, so the hub has no score
 /// sheet.
@@ -94,25 +95,32 @@ class TakenokoGame extends BoardGame {
   @override
   List<String>? get hubTileOrder => const [
     'hub-setup-hints',
+    'hub-starting-resources',
     'hub-guide',
     'hub-quick-reference',
     'hub-scoring-hints',
   ];
 
   @override
-  Widget? buildGuide() => const TakenokoHowToPlayScreen();
+  Widget? buildGuide() => const TakenokoReferenceSheetScreen();
 
   @override
-  String get guideTitleKey => 'hub.howToPlay';
+  String get guideTitleKey => 'hub.playerReferenceSheet';
 
   @override
-  IconData get guideIcon => Icons.auto_stories_outlined;
+  IconData get guideIcon => Icons.assignment_outlined;
 
   @override
   bool get showSetupHints => true;
 
   @override
   Widget? buildSetupHints() => const TakenokoSetupHintsScreen();
+
+  @override
+  bool get showStartingResources => true;
+
+  @override
+  Widget? buildStartingResources() => const TakenokoStartingResourcesScreen();
 
   @override
   bool get showScoringHints => true;

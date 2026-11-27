@@ -69,7 +69,7 @@ void main() {
       final changes = [
         for (final group in TakenokoSecondEdition.groups) ...group.changes,
       ];
-      expect(changes, hasLength(8));
+      expect(changes, hasLength(9));
       for (final change in changes) {
         expect(find.byKey(ValueKey('takenoko-second-$change')), findsOneWidget);
       }
@@ -77,9 +77,9 @@ void main() {
         find.text('Gardener objectives need the gardener'),
         findsOneWidget,
       );
-      expect(find.text('1st edition'), findsNWidgets(8));
-      expect(find.text('2nd edition'), findsNWidgets(8));
-      expect(find.text('8'), findsOneWidget);
+      expect(find.text('1st edition'), findsNWidgets(9));
+      expect(find.text('2nd edition'), findsNWidgets(9));
+      expect(find.text('9'), findsOneWidget);
 
       // The 1st edition rule stays hidden until its box is tapped.
       const oldRule =
