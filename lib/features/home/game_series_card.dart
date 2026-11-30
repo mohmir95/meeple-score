@@ -48,6 +48,10 @@ class GameSeriesCard extends StatelessWidget {
         : Theme.of(context).textTheme.titleLarge;
     final inset = compact ? 10.0 : 16.0;
     final title = l10n.t(series.titleKey);
+    // The total across the editions.
+    final expansions = games
+        .where((game) => game.isAvailable)
+        .fold(0, (sum, game) => sum + game.supportedExpansions.length);
 
     // The shadow sits outside the clip, so it never fills the corners.
     return DecoratedBox(
@@ -93,7 +97,7 @@ class GameSeriesCard extends StatelessWidget {
                                 right: inset,
                                 bottom: inset,
                                 child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.center,
+                                  crossAxisAlignment: CrossAxisAlignment.end,
                                   children: [
                                     // The title's own lines, shrinking on narrow cards.
                                     Expanded(
@@ -115,9 +119,27 @@ class GameSeriesCard extends StatelessWidget {
                                       ),
                                     ),
                                     const SizedBox(width: 8),
-                                    _EditionsBadge(
-                                      count: games.length,
-                                      compact: compact,
+                                    // The expansion badge sits above the
+                                    // editions badge.
+                                    Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.end,
+                                      children: [
+                                        if (expansions > 0) ...[
+                                          ExpansionTag(
+                                            key: ValueKey(
+                                              'home-expansion-series-${series.id}',
+                                            ),
+                                            count: expansions,
+                                          ),
+                                          SizedBox(height: compact ? 6 : 8),
+                                        ],
+                                        _EditionsBadge(
+                                          count: games.length,
+                                          compact: compact,
+                                        ),
+                                      ],
                                     ),
                                   ],
                                 ),

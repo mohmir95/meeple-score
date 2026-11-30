@@ -61,6 +61,7 @@ class _SetupScreenState extends State<SetupScreen> {
         _config = state.config;
       } else if (roster.isNotEmpty) {
         _players = roster;
+        _config = _game.configForPlayers(_config, roster.length);
       } else {
         final l10n = context.l10n;
         _players = [
@@ -218,7 +219,7 @@ class _SetupScreenState extends State<SetupScreen> {
                 PlayerEditor(
                   players: _players,
                   minPlayers: _game.minPlayers,
-                  maxPlayers: _game.maxPlayers,
+                  maxPlayers: _game.maxPlayersFor(_config),
                   colorOptions: _game.playerColors,
                   uniqueColors: _game.uniquePlayerColors,
                   accessoryBuilder: (context, index) =>
@@ -409,7 +410,9 @@ class _CoverThumb extends StatelessWidget {
             width: size,
             height: size,
             fit: BoxFit.cover,
-            alignment: const Alignment(0, -0.2),
+            alignment: game.coverAlignment == Alignment.center
+                ? const Alignment(0, -0.2)
+                : game.coverAlignment,
             semanticLabel: context.l10n.t('${game.l10nPrefix}.name'),
           );
 

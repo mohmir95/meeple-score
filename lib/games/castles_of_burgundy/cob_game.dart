@@ -89,6 +89,19 @@ class CastlesOfBurgundySpecialEditionGame extends BoardGame {
   @override
   bool get showDuchyBoardRandomizer => true;
 
+  /// The expansions the tile counts and duchy randomizer cover.
+  @override
+  List<String> get supportedExpansions => const [
+    'cob_first',
+    'cob_second',
+    'cob_white_castles',
+    'cob_inns',
+    'cob_vineyards',
+    'cob_shields',
+    'cob_trade_routes',
+    'cob_border_posts',
+  ];
+
   @override
   Widget? buildDuchyBoardRandomizer() => const CobDuchyRandomizerScreen();
 

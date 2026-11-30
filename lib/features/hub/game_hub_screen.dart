@@ -26,6 +26,7 @@ class GameHubScreen extends StatelessWidget {
     return AppPage(
       title: l10n.t('${game.l10nPrefix}.name'),
       coverImageAsset: game.coverImageAsset,
+      coverAlignment: game.coverAlignment,
       body: LayoutBuilder(
         builder: (context, constraints) {
           final compact = constraints.maxWidth < Breakpoints.compact;
@@ -114,6 +115,21 @@ class GameHubScreen extends StatelessWidget {
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (context) => game.buildGuide()!,
+                    ),
+                  );
+                },
+              ),
+            if (game.buildExpansion() != null)
+              _HubBanner(
+                key: const ValueKey('hub-expansion'),
+                title: l10n.t(game.expansionTitleKey),
+                icon: Icons.extension_outlined,
+                color: game.accentColor,
+                compact: compact,
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (context) => game.buildExpansion()!,
                     ),
                   );
                 },

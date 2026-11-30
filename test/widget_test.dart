@@ -1,9 +1,11 @@
 import 'dart:typed_data';
 
+import 'package:board_game_score_sheet/domain/game_registry.dart';
 import 'package:board_game_score_sheet/domain/models/game_session.dart';
 import 'package:board_game_score_sheet/domain/models/game_status.dart';
 import 'package:board_game_score_sheet/domain/models/player.dart';
 import 'package:board_game_score_sheet/features/home/game_card.dart';
+import 'package:board_game_score_sheet/games/castles_of_burgundy/cob_game.dart';
 import 'package:board_game_score_sheet/features/home/game_series_card.dart';
 import 'package:board_game_score_sheet/features/play/play_screen.dart';
 import 'package:board_game_score_sheet/games/great_western_trail/gwt_2e_game.dart';
@@ -20,6 +22,7 @@ import 'package:board_game_score_sheet/games/lost_ruins_of_arnak/arnak_config.da
 import 'package:board_game_score_sheet/games/lost_ruins_of_arnak/arnak_game.dart';
 import 'package:board_game_score_sheet/games/lost_ruins_of_arnak/arnak_player_line.dart';
 import 'package:board_game_score_sheet/games/lost_ruins_of_arnak/arnak_state.dart';
+import 'package:board_game_score_sheet/games/stone_age/stone_age_game.dart';
 import 'package:board_game_score_sheet/l10n/l10n_scope.dart';
 import 'package:board_game_score_sheet/shared/export/png_save.dart';
 import 'package:board_game_score_sheet/shared/export/widget_png.dart';
@@ -196,7 +199,7 @@ void main() {
     await pumpUntilFound(tester, find.text('Great Western Trail\nGames'));
 
     final cards = _homeBanners;
-    expect(cards, findsNWidgets(10));
+    expect(cards, findsNWidgets(11));
     final first = tester.getRect(cards.first);
     final rowStart = tester.getRect(cards.at(3));
     expect(rowStart.top, greaterThan(first.bottom));
@@ -1264,6 +1267,50 @@ void main() {
       await pumpUntilGone(tester, find.text('Score pad'));
       await pumpUntilFound(tester, find.text('Last game'));
     }
+  });
+
+  test('games with supported expansions are flagged for the home tag', () {
+    final counts = {
+      for (final game in GameRegistry().games)
+        if (game.supportsExpansions) game.id: game.supportedExpansions.length,
+    };
+    expect(counts, {
+      const StoneAgeGame().id: 1,
+      const LostRuinsOfArnakGame().id: 3,
+      const GreatWesternTrailGame().id: 2,
+      const GreatWesternTrailSecondEditionGame().id: 1,
+      const CastlesOfBurgundySpecialEditionGame().id: 8,
+    });
+  });
+
+  testWidgets('home tags games and series with expansion support', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 4000);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+
+    await pumpScoreSheetApp(tester);
+    await pumpUntilFound(tester, find.text('Special Edition'));
+
+    Finder badge(String key, String count) => find.descendant(
+      of: find.byKey(ValueKey('home-expansion-$key')),
+      matching: find.text(count),
+    );
+    expect(badge(const StoneAgeGame().id, '1'), findsOneWidget);
+    expect(badge(const LostRuinsOfArnakGame().id, '3'), findsOneWidget);
+    expect(
+      badge(const CastlesOfBurgundySpecialEditionGame().id, '8'),
+      findsOneWidget,
+    );
+    // The total across the editions: 2 + 1.
+    expect(badge('series-great_western_trail', '3'), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-expansion-takenoko')), findsNothing);
+    expect(
+      find.byKey(const ValueKey('home-expansion-series-century')),
+      findsNothing,
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('home shows the Castles of Burgundy Special Edition banner', (
