@@ -91,49 +91,65 @@ class GameCard extends StatelessWidget {
                             left: inset,
                             right: inset,
                             bottom: inset,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
-                                if (showEdition) ...[
-                                  if (game.showSeriesOnCard) ...[
-                                    Text(
-                                      context.l10n.tOr(
-                                        '${game.l10nPrefix}.series',
-                                        '${game.l10nPrefix}.name',
-                                      ),
-                                      style: seriesStyle?.copyWith(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.w800,
-                                        height: 1.15,
-                                        shadows: BannerStyle.titleShadows,
-                                      ),
-                                    ),
-                                    SizedBox(height: compact ? 2 : 4),
-                                  ],
-                                  Text(
-                                    context.l10n.t(
-                                      '${game.l10nPrefix}.edition',
-                                    ),
-                                    style: editionStyle?.copyWith(
-                                      color: gold,
-                                      fontWeight: FontWeight.w800,
-                                      height: 1.15,
-                                      shadows: BannerStyle.titleShadows,
-                                    ),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      if (showEdition) ...[
+                                        if (game.showSeriesOnCard) ...[
+                                          Text(
+                                            context.l10n.tOr(
+                                              '${game.l10nPrefix}.series',
+                                              '${game.l10nPrefix}.name',
+                                            ),
+                                            style: seriesStyle?.copyWith(
+                                              color: Colors.white,
+                                              fontWeight: FontWeight.w800,
+                                              height: 1.15,
+                                              shadows: BannerStyle.titleShadows,
+                                            ),
+                                          ),
+                                          SizedBox(height: compact ? 2 : 4),
+                                        ],
+                                        Text(
+                                          context.l10n.t(
+                                            '${game.l10nPrefix}.edition',
+                                          ),
+                                          style: editionStyle?.copyWith(
+                                            color: gold,
+                                            fontWeight: FontWeight.w800,
+                                            height: 1.15,
+                                            shadows: BannerStyle.titleShadows,
+                                          ),
+                                        ),
+                                      ] else
+                                        Text(
+                                          context.l10n.tOr(
+                                            '${game.l10nPrefix}.series',
+                                            '${game.l10nPrefix}.name',
+                                          ),
+                                          style: editionStyle?.copyWith(
+                                            color: gold,
+                                            fontWeight: FontWeight.w800,
+                                            height: 1.15,
+                                            shadows: BannerStyle.titleShadows,
+                                          ),
+                                        ),
+                                    ],
                                   ),
-                                ] else
-                                  Text(
-                                    context.l10n.tOr(
-                                      '${game.l10nPrefix}.series',
-                                      '${game.l10nPrefix}.name',
-                                    ),
-                                    style: editionStyle?.copyWith(
-                                      color: gold,
-                                      fontWeight: FontWeight.w800,
-                                      height: 1.15,
-                                      shadows: BannerStyle.titleShadows,
-                                    ),
+                                ),
+                                if (game.supportsExpansions &&
+                                    game.isAvailable) ...[
+                                  const SizedBox(width: 8),
+                                  ExpansionTag(
+                                    key: ValueKey('home-expansion-${game.id}'),
+                                    count: game.supportedExpansions.length,
                                   ),
+                                ],
                               ],
                             ),
                           ),
@@ -229,7 +245,7 @@ class GameCover extends StatelessWidget {
     return loadingImage(
       game.coverImageAsset!,
       fit: BoxFit.cover,
-      alignment: Alignment.center,
+      alignment: game.coverAlignment,
       semanticLabel: context.l10n.t('${game.l10nPrefix}.name'),
       errorBuilder: (context, error, stackTrace) {
         return ColoredBox(
@@ -237,6 +253,79 @@ class GameCover extends StatelessWidget {
           child: Icon(game.icon, color: Colors.white, size: 72),
         );
       },
+    );
+  }
+}
+
+/// A small gold tag for banners of games whose expansions the app supports.
+class ExpansionTag extends StatelessWidget {
+  const ExpansionTag({super.key, required this.count});
+
+  /// How many of the game's (or series') expansions the app supports.
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    final compact = Breakpoints.isCompact(context);
+    const ink = Color(0xFF3A2208);
+    final hint = context.l10n.t(
+      count == 1 ? 'home.expansionHintOne' : 'home.expansionHint',
+      {'n': '$count'},
+    );
+    return Tooltip(
+      message: hint,
+      triggerMode: compact ? TooltipTriggerMode.tap : null,
+      child: Semantics(
+        label: hint,
+        excludeSemantics: true,
+        child: DecoratedBox(
+          // Gold, like the series editions badge.
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFFFFF1C4), Color(0xFFE8B84A), Color(0xFFB07A22)],
+            ),
+            border: Border.all(color: const Color(0xFFFFF6D8), width: 1),
+            boxShadow: const [
+              BoxShadow(color: Color(0x88E8B84A), blurRadius: 10),
+              BoxShadow(
+                color: Colors.black38,
+                blurRadius: 4,
+                offset: Offset(0, 2),
+              ),
+            ],
+          ),
+          // The icon and the count, like the editions badge.
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? 8 : 10,
+              vertical: compact ? 3 : 4,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.extension_rounded,
+                  size: compact ? 14 : 16,
+                  color: ink,
+                ),
+                const SizedBox(width: 3),
+                Text(
+                  '$count',
+                  style: TextStyle(
+                    color: ink,
+                    fontWeight: FontWeight.w900,
+                    fontSize: compact ? 13 : 15,
+                    height: 1.1,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

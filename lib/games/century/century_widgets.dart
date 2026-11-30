@@ -28,9 +28,13 @@ class CenturyStyleData {
     required this.accent,
     required this.dark,
     required this.paper,
+    this.coverAlignment = Alignment.center,
   });
 
   final String coverAsset;
+
+  /// Which part of the cover the app bar thumbnail keeps.
+  final Alignment coverAlignment;
 
   /// Header bands, pills and icons.
   final Color accent;
@@ -121,20 +125,50 @@ class CenturyPage extends StatelessWidget {
     required this.titleKey,
     required this.children,
     this.style = CenturyStyleData.spiceRoad,
+    this.header,
   });
 
   final String titleKey;
   final List<Widget> children;
   final CenturyStyleData style;
 
+  /// Stays at the top while the page scrolls under it, e.g. a switch.
+  final Widget? header;
+
   @override
   Widget build(BuildContext context) {
     final compact = MediaQuery.sizeOf(context).width < Breakpoints.compact;
     final gap = SizedBox(height: compact ? 14 : 18);
+    final body = _body(compact, gap);
     return AppPage(
       title: context.l10n.t(titleKey),
       coverImageAsset: style.coverAsset,
-      body: CenturyStyle(data: style, child: _body(compact, gap)),
+      coverAlignment: style.coverAlignment,
+      body: CenturyStyle(
+        data: style,
+        child: header == null
+            ? body
+            : Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      compact ? 12 : 20,
+                      compact ? 12 : 20,
+                      compact ? 12 : 20,
+                      0,
+                    ),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 720),
+                        child: header,
+                      ),
+                    ),
+                  ),
+                  Expanded(child: body),
+                ],
+              ),
+      ),
     );
   }
 
@@ -314,13 +348,15 @@ class CenturyCountTable extends StatelessWidget {
 
 /// A cream panel under a plum band with gold lettering, like the rulebook's
 /// section headers.
-class CenturyPanel extends StatelessWidget {
+class CenturyPanel extends StatefulWidget {
   const CenturyPanel({
     super.key,
     required this.title,
     required this.children,
     this.body,
     this.optional = false,
+    this.collapsible = false,
+    this.decorateBody,
   });
 
   final String title;
@@ -331,14 +367,44 @@ class CenturyPanel extends StatelessWidget {
   /// accent colour with an "Optional" tag, matching [CenturyActionChip].
   final bool optional;
 
+  /// Starts collapsed; tapping the header shows or hides the content.
+  final bool collapsible;
+
+  /// Wraps the intro text, e.g. to highlight it.
+  final Widget Function(Widget body)? decorateBody;
+
+  @override
+  State<CenturyPanel> createState() => _CenturyPanelState();
+}
+
+class _CenturyPanelState extends State<CenturyPanel> {
+  late bool _expanded = !widget.collapsible;
+
   @override
   Widget build(BuildContext context) {
+    final title = widget.title;
+    final body = widget.body;
+    final children = widget.children;
+    final optional = widget.optional;
+    final collapsible = widget.collapsible;
     final style = CenturyStyle.of(context);
     final compact = MediaQuery.sizeOf(context).width < Breakpoints.compact;
     final titleStyle = Theme.of(context).textTheme.titleLarge?.copyWith(
       color: optional ? style.accent : _gold,
       fontWeight: FontWeight.w800,
     );
+    final Widget heading = optional
+        ? Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 10,
+            runSpacing: 4,
+            children: [
+              Text(title, style: titleStyle),
+              CenturyOptionalTag(color: style.accent),
+            ],
+          )
+        : Text(title, textAlign: TextAlign.center, style: titleStyle);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: style.paper,
@@ -358,60 +424,79 @@ class CenturyPanel extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            decoration: optional
-                ? BoxDecoration(
-                    border: Border(
-                      bottom: BorderSide(
-                        color: style.accent.withValues(alpha: 0.5),
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: collapsible
+                ? () => setState(() => _expanded = !_expanded)
+                : null,
+            child: Container(
+              decoration: optional
+                  ? BoxDecoration(
+                      border: _expanded
+                          ? Border(
+                              bottom: BorderSide(
+                                color: style.accent.withValues(alpha: 0.5),
+                              ),
+                            )
+                          : null,
+                    )
+                  : BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [style.dark, style.accent, style.dark],
+                      ),
+                      borderRadius: _expanded
+                          ? const BorderRadius.vertical(
+                              top: Radius.circular(17),
+                            )
+                          : BorderRadius.circular(17),
+                    ),
+              padding: EdgeInsets.symmetric(
+                horizontal: compact ? 14 : 22,
+                vertical: compact ? 10 : 12,
+              ),
+              child: collapsible
+                  ? Row(
+                      children: [
+                        const SizedBox(width: 28),
+                        Expanded(child: heading),
+                        AnimatedRotation(
+                          turns: _expanded ? 0.5 : 0,
+                          duration: const Duration(milliseconds: 200),
+                          child: Icon(
+                            Icons.expand_more_rounded,
+                            color: titleStyle?.color,
+                            size: 28,
+                          ),
+                        ),
+                      ],
+                    )
+                  : heading,
+            ),
+          ),
+          if (_expanded)
+            Padding(
+              padding: EdgeInsets.all(compact ? 14 : 22),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (body != null) ...[
+                    (widget.decorateBody ?? (Widget w) => w)(
+                      Text.rich(
+                        centuryBoldSpans(body),
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: centuryInk,
+                          height: 1.4,
+                        ),
                       ),
                     ),
-                  )
-                : BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [style.dark, style.accent, style.dark],
-                    ),
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(17),
-                    ),
-                  ),
-            padding: EdgeInsets.symmetric(
-              horizontal: compact ? 14 : 22,
-              vertical: compact ? 10 : 12,
-            ),
-            child: optional
-                ? Wrap(
-                    alignment: WrapAlignment.center,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 10,
-                    runSpacing: 4,
-                    children: [
-                      Text(title, style: titleStyle),
-                      CenturyOptionalTag(color: style.accent),
-                    ],
-                  )
-                : Text(title, textAlign: TextAlign.center, style: titleStyle),
-          ),
-          Padding(
-            padding: EdgeInsets.all(compact ? 14 : 22),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (body != null) ...[
-                  Text.rich(
-                    centuryBoldSpans(body!),
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: centuryInk,
-                      height: 1.4,
-                    ),
-                  ),
-                  if (children.isNotEmpty) SizedBox(height: compact ? 12 : 16),
+                    if (children.isNotEmpty)
+                      SizedBox(height: compact ? 12 : 16),
+                  ],
+                  ...children,
                 ],
-                ...children,
-              ],
+              ),
             ),
-          ),
         ],
       ),
     );

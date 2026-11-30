@@ -155,7 +155,9 @@ class _PlayScreenState extends State<PlayScreen> {
                     PlayerEditor(
                       players: players,
                       minPlayers: _session.game.minPlayers,
-                      maxPlayers: _session.game.maxPlayers,
+                      maxPlayers: _session.game.maxPlayersFor(
+                        _session.state.config,
+                      ),
                       colorOptions: _session.game.playerColors,
                       uniqueColors: _session.game.uniquePlayerColors,
                       readOnly: _session.isFinished,
@@ -271,92 +273,123 @@ class _PlayScreenState extends State<PlayScreen> {
       child: AppPage(
         title: l10n.t('${_session.game.l10nPrefix}.name'),
         coverImageAsset: _session.game.coverImageAsset,
+        coverAlignment: _session.game.coverAlignment,
         actions: actions,
-        body: ListView(
-          padding: EdgeInsets.fromLTRB(
-            compact ? 8 : 20,
-            compact ? 8 : 20,
-            compact ? 8 : 20,
-            compact ? 20 : 20,
+        body: _withHeader(
+          compact: compact,
+          header: _session.game.buildScoreSheetHeader(
+            state: state,
+            onChanged: _session.update,
+            readOnly: _session.isFinished,
           ),
-          children: [
-            RepaintBoundary(
-              key: _exportKey,
-              child: ColoredBox(
-                color: Theme.of(context).colorScheme.surface,
-                child: Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (_session.isFinished)
-                        _StatusBanner(
-                          icon: Icons.emoji_events,
-                          color: Theme.of(context).colorScheme.primary,
-                          title: l10n.winnerAnnouncement(
-                            _session.game
-                                .winners(state)
-                                .map((player) => player.name),
-                          ),
-                          message: l10n.t('play.finishedMessage'),
-                        )
-                      else if (reachedGoal)
-                        _StatusBanner(
-                          icon: Icons.celebration_outlined,
-                          color: Theme.of(context).colorScheme.tertiary,
-                          title: l10n.t('play.targetReached'),
-                          message: l10n.t('play.targetReachedMessage'),
-                        ),
-                      if ((!compact || _session.isFinished) &&
-                          scores.isNotEmpty) ...[
-                        ScoreBoard(
-                          scores: scores,
-                          footnote: l10n.t(
-                            '${_session.game.l10nPrefix}.footnote',
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                      ],
-                      ScoreSheetExportScope(
-                        captureKey: _tableKey,
-                        child: _session.game.buildScoreSheet(
-                          state: state,
-                          onChanged: _session.update,
-                          readOnly: _session.isFinished,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+          child: ListView(
+            padding: EdgeInsets.fromLTRB(
+              compact ? 8 : 20,
+              compact ? 8 : 20,
+              compact ? 8 : 20,
+              compact ? 20 : 20,
             ),
-            if (_session.isFinished) ...[
-              const SizedBox(height: 16),
-              PrimaryButton(
-                label: l10n.t('play.saveImage'),
-                icon: Icons.photo_library_outlined,
-                onPressed: _savingImage ? null : _saveImage,
-              ),
-              const SizedBox(height: 8),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: SizedBox(
-                  width: compact ? double.infinity : null,
-                  child: OutlinedButton.icon(
-                    onPressed: () async {
-                      await _session.update(
-                        state.copyWithStatus(GameStatus.inProgress),
-                      );
-                    },
-                    icon: const Icon(Icons.play_arrow),
-                    label: Text(l10n.t('play.reopen')),
+            children: [
+              RepaintBoundary(
+                key: _exportKey,
+                child: ColoredBox(
+                  color: Theme.of(context).colorScheme.surface,
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (_session.isFinished)
+                          _StatusBanner(
+                            icon: Icons.emoji_events,
+                            color: Theme.of(context).colorScheme.primary,
+                            title: l10n.winnerAnnouncement(
+                              _session.game
+                                  .winners(state)
+                                  .map((player) => player.name),
+                            ),
+                            message: l10n.t('play.finishedMessage'),
+                          )
+                        else if (reachedGoal)
+                          _StatusBanner(
+                            icon: Icons.celebration_outlined,
+                            color: Theme.of(context).colorScheme.tertiary,
+                            title: l10n.t('play.targetReached'),
+                            message: l10n.t('play.targetReachedMessage'),
+                          ),
+                        if ((!compact || _session.isFinished) &&
+                            scores.isNotEmpty) ...[
+                          ScoreBoard(
+                            scores: scores,
+                            footnote: l10n.t(
+                              '${_session.game.l10nPrefix}.footnote',
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                        ],
+                        ScoreSheetExportScope(
+                          captureKey: _tableKey,
+                          child: _session.game.buildScoreSheet(
+                            state: state,
+                            onChanged: _session.update,
+                            readOnly: _session.isFinished,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
+              if (_session.isFinished) ...[
+                const SizedBox(height: 16),
+                PrimaryButton(
+                  label: l10n.t('play.saveImage'),
+                  icon: Icons.photo_library_outlined,
+                  onPressed: _savingImage ? null : _saveImage,
+                ),
+                const SizedBox(height: 8),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: SizedBox(
+                    width: compact ? double.infinity : null,
+                    child: OutlinedButton.icon(
+                      onPressed: () async {
+                        await _session.update(
+                          state.copyWithStatus(GameStatus.inProgress),
+                        );
+                      },
+                      icon: const Icon(Icons.play_arrow),
+                      label: Text(l10n.t('play.reopen')),
+                    ),
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
+    );
+  }
+
+  /// [child] under an optional [header] that stays put while it scrolls.
+  Widget _withHeader({
+    required bool compact,
+    required Widget? header,
+    required Widget child,
+  }) {
+    if (header == null) {
+      return child;
+    }
+    final side = compact ? 8.0 : 20.0;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: EdgeInsets.fromLTRB(side + 12, side, side + 12, 0),
+          child: header,
+        ),
+        Expanded(child: child),
+      ],
     );
   }
 }

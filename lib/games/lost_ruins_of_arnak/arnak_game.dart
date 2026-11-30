@@ -77,6 +77,15 @@ class LostRuinsOfArnakGame extends BoardGame {
   @override
   bool get showLeadersRandomizer => true;
 
+  /// Expedition Leaders, Lost Expeditions and Twisted Paths: leaders in
+  /// setup and a randomizer.
+  @override
+  List<String> get supportedExpansions => const [
+    'arnak_expedition_leaders',
+    'arnak_lost_expeditions',
+    'arnak_twisted_paths',
+  ];
+
   @override
   Widget? buildLeadersRandomizer() {
     return const ArnakLeadersRandomizerScreen();

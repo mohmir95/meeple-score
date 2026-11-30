@@ -22,6 +22,13 @@ abstract class BoardGame {
   int get minPlayers;
   int get maxPlayers;
 
+  /// The most players [config] allows, e.g. more with an expansion on.
+  int maxPlayersFor(GameConfig config) => maxPlayers;
+
+  /// [config] adjusted to fit [playerCount] players, e.g. turning on the
+  /// expansion a saved 5-player roster needs.
+  GameConfig configForPlayers(GameConfig config, int playerCount) => config;
+
   /// Shown on setup, e.g. "First Edition".
   String? get editionLabel => null;
 
@@ -71,6 +78,10 @@ abstract class BoardGame {
   /// The cover image's width divided by its height. Series banners lay the
   /// cover out at this shape, so [seriesCoverArt] picks exactly that area.
   double get coverAspectRatio => 1;
+
+  /// Which part of the cover the home card keeps when it crops it to a
+  /// square, e.g. the top for tall box art with the title at the top.
+  Alignment get coverAlignment => Alignment.center;
 
   /// The artwork part of the cover as 0–1 fractions, without the title.
   /// Series banners zoom their narrow strip into it. Null shows the whole
@@ -158,6 +169,18 @@ abstract class BoardGame {
   /// An extra text guide page (e.g. variant rules). Null hides the tile.
   Widget? buildGuide() => null;
 
+  /// A page about an expansion's rules. Null hides the hub tile.
+  Widget? buildExpansion() => null;
+
+  String get expansionTitleKey => 'hub.expansion';
+
+  /// Ids of the game's expansions the app supports. A series banner shows
+  /// the total across its editions.
+  List<String> get supportedExpansions => const [];
+
+  /// Shows the expansion badge, with the count, on the home banner.
+  bool get supportsExpansions => supportedExpansions.isNotEmpty;
+
   String get guideTitleKey => 'hub.guide';
 
   IconData get guideIcon => Icons.workspace_premium_outlined;
@@ -210,6 +233,16 @@ abstract class BoardGame {
     required List<Player> players,
     required int index,
     required ValueChanged<GameConfig> onChanged,
+  }) {
+    return null;
+  }
+
+  /// Optional controls pinned above the score sheet while it scrolls (and
+  /// left out of the saved image). Null shows nothing.
+  Widget? buildScoreSheetHeader({
+    required GameState state,
+    required ValueChanged<GameState> onChanged,
+    required bool readOnly,
   }) {
     return null;
   }

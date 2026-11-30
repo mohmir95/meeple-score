@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../helpers/app_harness.dart';
 
 void main() {
-  test('Takenoko hub offers the Player Reference Sheet', () {
+  test('Takenoko hub offers the Player Reference', () {
     const game = TakenokoGame();
     expect(game.buildGuide(), isA<TakenokoReferenceSheetScreen>());
     expect(game.guideTitleKey, 'hub.playerReferenceSheet');

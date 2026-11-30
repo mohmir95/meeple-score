@@ -12,6 +12,7 @@ class AppPage extends StatelessWidget {
     this.leading,
     this.actions,
     this.coverImageAsset,
+    this.coverAlignment = Alignment.center,
     this.floatingActionButton,
     this.bottomNavigationBar,
   });
@@ -21,6 +22,9 @@ class AppPage extends StatelessWidget {
   final Widget? leading;
   final List<Widget>? actions;
   final String? coverImageAsset;
+
+  /// Which part of the cover the app bar thumbnail keeps.
+  final Alignment coverAlignment;
   final Widget? floatingActionButton;
   final Widget? bottomNavigationBar;
 
@@ -34,7 +38,11 @@ class AppPage extends StatelessWidget {
         title: Row(
           children: [
             if (coverImageAsset != null) ...[
-              _AppBarCover(asset: coverImageAsset!, label: title),
+              _AppBarCover(
+                asset: coverImageAsset!,
+                label: title,
+                alignment: coverAlignment,
+              ),
               const SizedBox(width: 8),
             ],
             Expanded(
@@ -71,10 +79,15 @@ class AppPage extends StatelessWidget {
 }
 
 class _AppBarCover extends StatelessWidget {
-  const _AppBarCover({required this.asset, required this.label});
+  const _AppBarCover({
+    required this.asset,
+    required this.label,
+    required this.alignment,
+  });
 
   final String asset;
   final String label;
+  final Alignment alignment;
 
   static const size = 32.0;
 
@@ -87,6 +100,7 @@ class _AppBarCover extends StatelessWidget {
         width: size,
         height: size,
         fit: BoxFit.cover,
+        alignment: alignment,
         semanticLabel: label,
         errorBuilder: (context, error, stackTrace) {
           return const SizedBox(width: size, height: size);

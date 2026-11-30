@@ -68,6 +68,12 @@ abstract class GwtEditionGame extends BoardGame {
   /// Argentina and New Zealand have no building expansions.
   bool get includeRailsToTheNorthExpansion => true;
 
+  @override
+  List<String> get supportedExpansions => [
+    if (includeRailsToTheNorthExpansion) 'gwt_rails_to_the_north',
+    if (includeThirteenthBuildingExpansion) 'gwt_building_13',
+  ];
+
   /// First Edition has 10 private buildings; Second Edition has 12.
   int get privateBuildingBaseCount => 10;
 
