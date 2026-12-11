@@ -106,6 +106,9 @@ abstract class BoardGame {
   /// Hub tile title for [buildLeadersRandomizer].
   String get leadersRandomizerTitleKey => 'hub.leadersRandomizer';
 
+  /// Hub tile icon for [buildLeadersRandomizer].
+  IconData get leadersRandomizerIcon => Icons.shuffle;
+
   /// Optional page that deals random character/leader choices.
   Widget? buildLeadersRandomizer() => null;
 
@@ -123,6 +126,11 @@ abstract class BoardGame {
 
   /// Hub tile for end-of-game scoring tips.
   bool get showScoringHints => false;
+
+  /// Hub tile title and icon for [buildScoringHints].
+  String get scoringHintsTitleKey => 'hub.scoringHints';
+
+  IconData get scoringHintsIcon => Icons.emoji_events_outlined;
 
   /// Ready scoring hints UI. Null keeps the hub tile disabled as Coming Soon.
   Widget? buildScoringHints() => null;
