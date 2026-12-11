@@ -86,6 +86,10 @@ flutter:
     - assets/games/project_l/cover.webp
     - assets/games/takenoko/cover.jpg
     - assets/games/stone_age/cover.jpg
+    - assets/games/sushi_go_party/cover.jpg
+    - assets/games/sushi_go_party/cards/
+    - assets/games/sushi_go_party/menus/
+    - assets/games/sushi_go_party/tiles/
     - assets/games/alchemists/cover.png
     - assets/games/alchemists/logic/
     - assets/games/century_spice_road/cover.webp

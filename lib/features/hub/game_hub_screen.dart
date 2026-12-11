@@ -207,8 +207,8 @@ class GameHubScreen extends StatelessWidget {
             if (game.showScoringHints)
               _HubBanner(
                 key: const ValueKey('hub-scoring-hints'),
-                title: l10n.t('hub.scoringHints'),
-                icon: Icons.emoji_events_outlined,
+                title: l10n.t(game.scoringHintsTitleKey),
+                icon: game.scoringHintsIcon,
                 color: game.accentColor,
                 compact: compact,
                 enabled: scoringHints != null,
@@ -286,7 +286,7 @@ class GameHubScreen extends StatelessWidget {
               _HubBanner(
                 key: const ValueKey('hub-leaders-randomizer'),
                 title: l10n.t(game.leadersRandomizerTitleKey),
-                icon: Icons.shuffle,
+                icon: game.leadersRandomizerIcon,
                 color: game.accentColor,
                 compact: compact,
                 enabled: leaders != null,
