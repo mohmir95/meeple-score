@@ -142,9 +142,16 @@ class GameCard extends StatelessWidget {
                                     ],
                                   ),
                                 ),
-                                if (game.supportsExpansions &&
+                                if (game.diceSet != null &&
                                     game.isAvailable) ...[
                                   const SizedBox(width: 8),
+                                  DiceTag(
+                                    key: ValueKey('home-dice-${game.id}'),
+                                  ),
+                                ],
+                                if (game.supportsExpansions &&
+                                    game.isAvailable) ...[
+                                  SizedBox(width: game.diceSet != null ? 6 : 8),
                                   ExpansionTag(
                                     key: ValueKey('home-expansion-${game.id}'),
                                     count: game.supportedExpansions.length,
@@ -322,6 +329,57 @@ class ExpansionTag extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A small gold die tag for banners of games with a dice roller in the
+/// app. Styled and sized like [ExpansionTag] so the two sit side by side.
+class DiceTag extends StatelessWidget {
+  const DiceTag({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final compact = Breakpoints.isCompact(context);
+    const ink = Color(0xFF3A2208);
+    final hint = context.l10n.t('home.diceHint');
+    return Tooltip(
+      message: hint,
+      triggerMode: compact ? TooltipTriggerMode.tap : null,
+      child: Semantics(
+        label: hint,
+        excludeSemantics: true,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFFFFF1C4), Color(0xFFE8B84A), Color(0xFFB07A22)],
+            ),
+            border: Border.all(color: const Color(0xFFFFF6D8), width: 1),
+            boxShadow: const [
+              BoxShadow(color: Color(0x88E8B84A), blurRadius: 10),
+              BoxShadow(
+                color: Colors.black38,
+                blurRadius: 4,
+                offset: Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: compact ? 6 : 8,
+              vertical: compact ? 3 : 4,
+            ),
+            child: Icon(
+              Icons.casino_rounded,
+              size: compact ? 14 : 16,
+              color: ink,
             ),
           ),
         ),

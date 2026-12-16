@@ -7,6 +7,7 @@ import '../../domain/models/game_state.dart';
 import '../../domain/models/game_status.dart';
 import '../../domain/models/player.dart';
 import '../../domain/models/player_score.dart';
+import '../../shared/dice/dice.dart';
 import '../century/century_widgets.dart';
 import 'takenoko_reference_sheet_screen.dart';
 import 'takenoko_scoring_hints_screen.dart';
@@ -92,11 +93,47 @@ class TakenokoGame extends BoardGame {
   @override
   Widget buildQuickReference() => const TakenokoSecondEditionScreen();
 
+  /// Symbol colours on the weather die, by face.
+  static const weatherColors = {
+    'sun': Color(0xFFE8A200),
+    'rain': Color(0xFF2F7FC1),
+    'wind': Color(0xFF4F8E9C),
+    'storm': Color(0xFF6A4C93),
+    'clouds': Color(0xFF7D8590),
+    'wild': bamboo,
+  };
+
+  /// The weather die rolled at the start of each turn, with the faces and
+  /// rule text of the Player Reference.
+  static final weatherDie = DieSpec(
+    id: 'weather',
+    color: style.paper,
+    inkColor: style.dark,
+    faces: [
+      for (final face in TakenokoReferenceSheetScreen.weather)
+        DieFace(
+          id: face.key,
+          icon: face.icon,
+          color: weatherColors[face.key],
+          labelKey: 'takenoko.ref.weather.${face.key}.title',
+          descriptionKey: 'takenoko.ref.weather.${face.key}',
+        ),
+    ],
+  );
+
+  @override
+  DiceSet? get diceSet => DiceSet(
+    dice: [weatherDie],
+    titleKey: 'hub.weatherDie',
+    noteKey: 'takenoko.ref.weatherNote',
+  );
+
   @override
   List<String>? get hubTileOrder => const [
     'hub-setup-hints',
     'hub-starting-resources',
     'hub-guide',
+    'hub-dice',
     'hub-quick-reference',
     'hub-scoring-hints',
   ];

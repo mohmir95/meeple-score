@@ -34,6 +34,12 @@ abstract final class StoneAgeRules {
   /// People that fit on each resource area.
   static const resourceAreaSpaces = 7;
 
+  /// The most of one player's people that can gather on [area] (a resource
+  /// key): the Hunting Grounds have no spaces, so all of them; the other
+  /// areas hold 7.
+  static int peopleOn(String area) =>
+      area == 'food' ? maxPeople : resourceAreaSpaces;
+
   /// Points lost when you can't (or won't) feed your people.
   static const hungerPenalty = 10;
 

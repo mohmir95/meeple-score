@@ -52,6 +52,9 @@ class GameSeriesCard extends StatelessWidget {
     final expansions = games
         .where((game) => game.isAvailable)
         .fold(0, (sum, game) => sum + game.supportedExpansions.length);
+    final hasDice = games.any(
+      (game) => game.isAvailable && game.diceSet != null,
+    );
 
     // The shadow sits outside the clip, so it never fills the corners.
     return DecoratedBox(
@@ -126,12 +129,26 @@ class GameSeriesCard extends StatelessWidget {
                                       crossAxisAlignment:
                                           CrossAxisAlignment.end,
                                       children: [
-                                        if (expansions > 0) ...[
-                                          ExpansionTag(
-                                            key: ValueKey(
-                                              'home-expansion-series-${series.id}',
-                                            ),
-                                            count: expansions,
+                                        if (expansions > 0 || hasDice) ...[
+                                          Row(
+                                            mainAxisSize: MainAxisSize.min,
+                                            children: [
+                                              if (hasDice)
+                                                DiceTag(
+                                                  key: ValueKey(
+                                                    'home-dice-series-${series.id}',
+                                                  ),
+                                                ),
+                                              if (hasDice && expansions > 0)
+                                                const SizedBox(width: 6),
+                                              if (expansions > 0)
+                                                ExpansionTag(
+                                                  key: ValueKey(
+                                                    'home-expansion-series-${series.id}',
+                                                  ),
+                                                  count: expansions,
+                                                ),
+                                            ],
                                           ),
                                           SizedBox(height: compact ? 6 : 8),
                                         ],

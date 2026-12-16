@@ -5,6 +5,8 @@ import 'models/game_config.dart';
 import 'models/game_state.dart';
 import 'models/player.dart';
 import 'models/player_score.dart';
+import '../shared/dice/dice.dart';
+import '../shared/dice/dice_roller_screen.dart';
 import '../shared/player_colors.dart';
 
 /// Contract every board game implements.
@@ -117,6 +119,27 @@ abstract class BoardGame {
 
   /// Ready randomizer UI. Null keeps the hub tile disabled as Coming Soon.
   Widget? buildBonusCardsRandomizer() => null;
+
+  /// The game's own dice, rolled on a hub page. Null hides the hub tile.
+  DiceSet? get diceSet => null;
+
+  /// Hub tile icon for [buildDiceRoller].
+  IconData get diceIcon => Icons.casino_outlined;
+
+  /// The dice page. Override for dice with extra logic; the default rolls
+  /// [diceSet] on the shared roller.
+  Widget? buildDiceRoller() {
+    final dice = diceSet;
+    if (dice == null) {
+      return null;
+    }
+    return DiceRollerScreen(
+      diceSet: dice,
+      accentColor: accentColor,
+      coverImageAsset: coverImageAsset,
+      coverAlignment: coverAlignment,
+    );
+  }
 
   /// Hub tile for setup tips that depend on the player count.
   bool get showSetupHints => false;

@@ -143,6 +143,21 @@ class GameHubScreen extends StatelessWidget {
                 compact: compact,
                 onTap: () => openUrl(game.onlineUrl!),
               ),
+            if (game.diceSet != null)
+              _HubBanner(
+                key: const ValueKey('hub-dice'),
+                title: l10n.t(game.diceSet!.titleKey),
+                icon: game.diceIcon,
+                color: game.accentColor,
+                compact: compact,
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (context) => game.buildDiceRoller()!,
+                    ),
+                  );
+                },
+              ),
             if (game.showBuildingsRandomizer)
               _HubBanner(
                 key: const ValueKey('hub-buildings-randomizer'),

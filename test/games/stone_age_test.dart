@@ -57,6 +57,7 @@ void main() {
       'hub-setup-hints',
       'hub-starting-resources',
       'hub-guide',
+      'hub-dice',
       'hub-scoresheet',
       'hub-scoring-hints',
       'hub-expansion',

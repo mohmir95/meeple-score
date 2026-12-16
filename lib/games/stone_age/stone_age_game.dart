@@ -6,10 +6,12 @@ import '../../domain/models/game_state.dart';
 import '../../domain/models/game_status.dart';
 import '../../domain/models/player.dart';
 import '../../domain/models/player_score.dart';
+import '../../shared/dice/dice.dart';
 import '../../shared/player_colors.dart';
 import '../century/century_widgets.dart';
 import 'stone_age_expansion_screen.dart';
 import 'stone_age_expansion_toggle.dart';
+import 'stone_age_gather_calculator.dart';
 import 'stone_age_reference_sheet_screen.dart';
 import 'stone_age_scoring.dart';
 import 'stone_age_scoring_hints_screen.dart';
@@ -108,10 +110,23 @@ class StoneAgeGame extends BoardGame {
     'hub-setup-hints',
     'hub-starting-resources',
     'hub-guide',
+    'hub-dice',
     'hub-scoresheet',
     'hub-scoring-hints',
     'hub-expansion',
   ];
+
+  /// 1 die per person on a gathering area.
+  @override
+  DiceSet? get diceSet => stoneAgeGatheringDice();
+
+  /// The shared roller with the area and tools picked first, then what the
+  /// roll gathers there.
+  @override
+  Widget? buildDiceRoller() => StoneAgeGatherRoller(
+    coverImageAsset: coverImageAsset,
+    coverAlignment: coverAlignment,
+  );
 
   @override
   bool get showSetupHints => true;

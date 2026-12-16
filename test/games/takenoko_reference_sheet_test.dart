@@ -14,6 +14,7 @@ void main() {
       'hub-setup-hints',
       'hub-starting-resources',
       'hub-guide',
+      'hub-dice',
       'hub-quick-reference',
       'hub-scoring-hints',
     ]);

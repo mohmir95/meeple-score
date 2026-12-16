@@ -6,8 +6,10 @@ import '../../domain/models/game_state.dart';
 import '../../domain/models/game_status.dart';
 import '../../domain/models/player.dart';
 import '../../domain/models/player_score.dart';
+import '../../shared/dice/dice.dart';
 import '../../shared/player_colors.dart';
 import 'cob_config.dart';
+import 'cob_dice.dart';
 import 'cob_palette.dart';
 import 'cob_duchy_randomizer_screen.dart';
 import 'cob_player_line.dart';
@@ -107,6 +109,15 @@ class CastlesOfBurgundySpecialEditionGame extends BoardGame {
 
   @override
   List<PlayerColorOption> get playerColors => cobPlayerColors;
+
+  /// 2 dice per player in their colour, plus the white die.
+  @override
+  DiceSet? get diceSet => cobDice();
+
+  /// Players pick their colours like on the Duchy Board Randomizer.
+  @override
+  Widget? buildDiceRoller() =>
+      CobDiceScreen(accentColor: accentColor, coverImageAsset: coverImageAsset);
 
   @override
   GameConfig createDefaultConfig() => const CobConfig();
