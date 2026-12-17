@@ -52,24 +52,69 @@ void main() {
     expect(find.text('Player 1:'), findsOneWidget);
     expect(find.text('Player 4:'), findsOneWidget);
     expect(
-      find.image(
-        const AssetImage('assets/games/castles_of_burgundy/icons/worker.png'),
+      find.descendant(
+        of: find.byKey(const ValueKey('cob-starting-resources-panel')),
+        matching: find.image(
+          const AssetImage('assets/games/castles_of_burgundy/icons/worker.png'),
+        ),
       ),
       findsNWidgets(10),
     );
     expect(
-      find.image(
-        const AssetImage('assets/games/castles_of_burgundy/icons/silver.png'),
+      find.descendant(
+        of: find.byKey(const ValueKey('cob-starting-resources-panel')),
+        matching: find.image(
+          const AssetImage('assets/games/castles_of_burgundy/icons/silver.png'),
+        ),
       ),
       findsNWidgets(4),
     );
     expect(
-      find.image(
-        const AssetImage('assets/games/castles_of_burgundy/icons/goods.png'),
+      find.descendant(
+        of: find.byKey(const ValueKey('cob-starting-resources-panel')),
+        matching: find.image(
+          const AssetImage('assets/games/castles_of_burgundy/icons/goods.png'),
+        ),
       ),
       findsNWidgets(12),
     );
     expect(find.textContaining('hand out workers clockwise'), findsOneWidget);
+    // Expansions start off; a switch adds that expansion's pieces.
+    expect(
+      find.textContaining('vine bonus tile', findRichText: true),
+      findsNothing,
+    );
+    final vineyards = find.byKey(
+      const ValueKey('cob-starting-expansion-vineyards'),
+    );
+    await tester.ensureVisible(vineyards);
+    await tester.tap(vineyards);
+    await tester.pump();
+    expect(
+      find.textContaining('vine bonus tile', findRichText: true),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('trade route tiles', findRichText: true),
+      findsNothing,
+    );
+    expect(
+      find.byKey(const ValueKey('cob-starting-vine-table')),
+      findsOneWidget,
+    );
+    final trade = find.byKey(
+      const ValueKey('cob-starting-expansion-tradeRoutes'),
+    );
+    await tester.ensureVisible(trade);
+    await tester.tap(trade);
+    await tester.pump();
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('cob-starting-trade-table')),
+        matching: find.text('5'),
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 

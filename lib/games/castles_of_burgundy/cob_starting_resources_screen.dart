@@ -4,13 +4,17 @@ import '../../l10n/l10n_scope.dart';
 import '../../shared/layout/breakpoints.dart';
 import '../../shared/widgets/app_page.dart';
 import 'cob_game.dart';
+import 'cob_tile_counts_screen.dart';
+import 'cob_value_strip.dart';
+import '../century/century_widgets.dart';
 import '../../shared/widgets/loading_image.dart';
 
 /// Setup chart for Castles of Burgundy Special Edition starting resources.
 ///
 /// Each player receives 1 silver coin and 3 goods tiles. Workers are handed
 /// out by turn order: the starting player gets 1, then 2, 3, and 4 clockwise.
-class CobStartingResourcesScreen extends StatelessWidget {
+/// Below that, switches for the expansions that give each player more.
+class CobStartingResourcesScreen extends StatefulWidget {
   const CobStartingResourcesScreen({super.key});
 
   static const silverAsset =
@@ -22,14 +26,32 @@ class CobStartingResourcesScreen extends StatelessWidget {
   /// The worker tile is portrait (274 x 384 px).
   static const workerAspectRatio = 274 / 384;
 
+  /// The expansions that hand each player something at setup, in the
+  /// order of their switches. Their names reuse the tile counts labels.
+  static const expansions = ['vineyards', 'tradeRoutes'];
+
+  /// Trade route tiles each player takes, by player count.
+  static const tradeRouteTiles = {2: 5, 3: 4, 4: 3};
+
+  @override
+  State<CobStartingResourcesScreen> createState() =>
+      _CobStartingResourcesScreenState();
+}
+
+class _CobStartingResourcesScreenState
+    extends State<CobStartingResourcesScreen> {
   static const _goodsPerPlayer = 3;
   static const _silverPerPlayer = 1;
+
+  /// Expansions start switched off: the chart shows the base game.
+  final _enabled = <String>{};
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final compact = MediaQuery.sizeOf(context).width < Breakpoints.compact;
     final padding = compact ? 12.0 : 20.0;
+    final panelGap = compact ? 16.0 : 20.0;
     final accent = const CastlesOfBurgundySpecialEditionGame().accentColor;
     final maxSeat = const CastlesOfBurgundySpecialEditionGame().maxPlayers;
 
@@ -41,59 +63,143 @@ class CobStartingResourcesScreen extends StatelessWidget {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 720),
-            child: _SetupPanel(
-              key: const ValueKey('cob-starting-resources-panel'),
-              accent: accent,
-              compact: compact,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _PanelTitle(text: l10n.t('hub.startingResources')),
-                  SizedBox(height: compact ? 10 : 12),
-                  Text(
-                    l10n.t('cob.startingResources.note'),
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: const Color(0xFF2A2620),
-                      height: 1.35,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _SetupPanel(
+                  key: const ValueKey('cob-starting-resources-panel'),
+                  accent: accent,
+                  compact: compact,
+                  title: l10n.t('cob.startingResources.baseTitle'),
+                  note: l10n.t('cob.startingResources.note'),
+                  rows: [
+                    for (var seat = 1; seat <= maxSeat; seat++)
+                      _PlayerResourceRow(
+                        label: l10n.t('players.numbered', {'n': '$seat'}),
+                        workers: seat,
+                        silver: _silverPerPlayer,
+                        goods: _goodsPerPlayer,
+                        maxWorkers: maxSeat,
+                        compact: compact,
+                      ),
+                  ],
+                ),
+                SizedBox(height: panelGap),
+                _SetupPanel(
+                  key: const ValueKey('cob-starting-resources-expansions'),
+                  accent: accent,
+                  compact: compact,
+                  title: l10n.t('cob.startingResources.expTitle'),
+                  note: l10n.t('cob.startingResources.expNote'),
+                  controls: Material(
+                    color: Colors.white.withValues(alpha: 0.55),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      side: BorderSide(color: accent.withValues(alpha: 0.2)),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: Column(
+                      children: [
+                        for (final key in CobStartingResourcesScreen.expansions)
+                          CobExpansionToggle(
+                            key: ValueKey('cob-starting-expansion-$key'),
+                            label: l10n.t('cob.tiles.expansion.$key'),
+                            value: _enabled.contains(key),
+                            compact: compact,
+                            onChanged: (on) => setState(() {
+                              if (on) {
+                                _enabled.add(key);
+                              } else {
+                                _enabled.remove(key);
+                              }
+                            }),
+                          ),
+                      ],
                     ),
                   ),
-                  SizedBox(height: compact ? 18 : 24),
-                  for (var seat = 1; seat <= maxSeat; seat++) ...[
-                    if (seat > 1) SizedBox(height: compact ? 16 : 22),
-                    _PlayerResourceRow(
-                      label: l10n.t('players.numbered', {'n': '$seat'}),
-                      workers: seat,
-                      silver: _silverPerPlayer,
-                      goods: _goodsPerPlayer,
-                      maxWorkers: maxSeat,
-                      compact: compact,
-                    ),
+                  extras: [
+                    for (final key in CobStartingResourcesScreen.expansions)
+                      if (_enabled.contains(key))
+                        (
+                          text: l10n.t('cob.startingResources.exp.$key'),
+                          below: _tables(context, key),
+                        ),
                   ],
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
       ),
     );
   }
+
+  /// The small tables under an expansion's line, like the scoring hints'.
+  List<Widget> _tables(BuildContext context, String key) {
+    final l10n = context.l10n;
+    final icon = CobValueStrip.hexSize(context);
+    return switch (key) {
+      'vineyards' => [
+        CenturySubheading(text: l10n.t('cob.startingResources.vineTable')),
+        CobValueStrip(
+          key: const ValueKey('cob-starting-vine-table'),
+          entries: [
+            (top: CobVineBonusIcon(size: icon), value: '× 1'),
+            (
+              top: Icon(
+                Icons.grid_view_rounded,
+                size: icon,
+                color: const Color(0xFF6E8B2F),
+              ),
+              value: '× 1',
+            ),
+          ],
+        ),
+      ],
+      'tradeRoutes' => [
+        CenturySubheading(text: l10n.t('cob.startingResources.tradeTable')),
+        CobValueStrip(
+          key: const ValueKey('cob-starting-trade-table'),
+          entries: [
+            for (final MapEntry(key: n, value: tiles)
+                in CobStartingResourcesScreen.tradeRouteTiles.entries)
+              (top: CobPlayersPill(players: n), value: '$tiles'),
+          ],
+        ),
+      ],
+      _ => const [],
+    };
+  }
 }
 
+/// One setup case: a title, a short note, a row of pieces per player, any
+/// [controls] (such as switches), then extra lines (with **bold** spans),
+/// each with any small tables under it.
 class _SetupPanel extends StatelessWidget {
   const _SetupPanel({
     super.key,
     required this.accent,
     required this.compact,
-    required this.child,
+    required this.title,
+    required this.note,
+    this.rows = const [],
+    this.controls,
+    this.extras = const [],
   });
 
   final Color accent;
   final bool compact;
-  final Widget child;
+  final String title;
+  final String note;
+  final List<Widget> rows;
+  final Widget? controls;
+  final List<_Extra> extras;
 
   @override
   Widget build(BuildContext context) {
+    final textStyle = Theme.of(
+      context,
+    ).textTheme.bodyMedium?.copyWith(color: _ink, height: 1.35);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: const Color(0xFFF7F1E3),
@@ -112,11 +218,72 @@ class _SetupPanel extends StatelessWidget {
           horizontal: compact ? 20 : 28,
           vertical: compact ? 22 : 28,
         ),
-        child: child,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _PanelTitle(text: title),
+            SizedBox(height: compact ? 10 : 12),
+            Text.rich(
+              _boldSpans(note),
+              textAlign: TextAlign.center,
+              style: textStyle,
+            ),
+            for (final (i, row) in rows.indexed) ...[
+              SizedBox(
+                height: i == 0 ? (compact ? 18 : 24) : (compact ? 16 : 22),
+              ),
+              row,
+            ],
+            if (controls != null) ...[
+              SizedBox(height: compact ? 14 : 18),
+              controls!,
+            ],
+            if (extras.isNotEmpty) SizedBox(height: compact ? 14 : 18),
+            for (final extra in extras) ...[
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Icon(Icons.circle, size: 7, color: accent),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text.rich(
+                        _boldSpans(extra.text),
+                        style: textStyle,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              ...extra.below,
+              if (extra.below.isNotEmpty) SizedBox(height: compact ? 8 : 10),
+            ],
+          ],
+        ),
       ),
     );
   }
 }
+
+/// A line of text under the switches, with its small tables.
+typedef _Extra = ({String text, List<Widget> below});
+
+const _ink = Color(0xFF2A2620);
+
+/// Splits `a **b** c` into plain and bold spans.
+TextSpan _boldSpans(String text) => TextSpan(
+  children: [
+    for (final (i, part) in text.split('**').indexed)
+      TextSpan(
+        text: part,
+        style: i.isOdd ? const TextStyle(fontWeight: FontWeight.w800) : null,
+      ),
+  ],
+);
 
 class _PanelTitle extends StatelessWidget {
   const _PanelTitle({required this.text});

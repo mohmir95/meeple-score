@@ -14,3 +14,14 @@ const cobPlayerColors = <PlayerColorOption>[
   PlayerColorOption(name: 'Yellow', color: Color(0xFFE6A817)),
   PlayerColorOption(name: 'Purple', color: Color(0xFF6A3D9A)),
 ];
+
+/// Hex tile colours, matching the tile backs (and the tile counts page).
+abstract final class CobTileColors {
+  static const buildings = Color(0xFFE2C48C);
+  static const livestock = Color(0xFF79AE3D);
+  static const mines = Color(0xFF8C9196);
+  static const ships = Color(0xFF4FA8DC);
+  static const monasteries = Color(0xFFF1C232);
+  static const castles = Color(0xFFA6263E);
+  static const black = Color(0xFF2B2A28);
+}

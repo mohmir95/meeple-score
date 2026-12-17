@@ -245,7 +245,7 @@ class _CobTileCountsScreenState extends State<CobTileCountsScreen> {
           child: Column(
             children: [
               for (final key in CobTileCounts.toggles)
-                _ExpansionToggle(
+                CobExpansionToggle(
                   key: ValueKey('cob-tile-expansion-$key'),
                   label: l10n.t('cob.tiles.expansion.$key'),
                   value: _enabled.contains(key),
@@ -396,7 +396,7 @@ class _CobTileCountsScreenState extends State<CobTileCountsScreen> {
           context,
           compact,
           key: const ValueKey('cob-tile-vineyards-bonus'),
-          lead: _VineBonusIcon(size: hex * 1.65),
+          lead: CobVineBonusIcon(size: hex * 1.65),
           label: l10n.t('cob.tiles.vineBonus'),
           count: '${CobTileCounts.vineBonusTiles}',
         ),
@@ -418,7 +418,7 @@ class _CobTileCountsScreenState extends State<CobTileCountsScreen> {
             context,
             compact,
             key: const ValueKey('cob-tile-extra-shields'),
-            lead: _ShieldIcon(size: icon),
+            lead: CobShieldIcon(size: icon),
             label: l10n.t('cob.tiles.shields'),
             count: '${CobTileCounts.shieldTiles}',
           ),
@@ -427,7 +427,7 @@ class _CobTileCountsScreenState extends State<CobTileCountsScreen> {
             context,
             compact,
             key: const ValueKey('cob-tile-extra-tradeRoutes'),
-            lead: _TradeRouteIcon(size: icon),
+            lead: CobTradeRouteIcon(size: icon),
             label: l10n.t('cob.tiles.tradeRoutes'),
             count: '${CobTileCounts.tradeRouteTiles}',
           ),
@@ -569,8 +569,8 @@ class _HexPainter extends CustomPainter {
 }
 
 /// A slim row with the expansion's name and a small switch.
-class _ExpansionToggle extends StatelessWidget {
-  const _ExpansionToggle({
+class CobExpansionToggle extends StatelessWidget {
+  const CobExpansionToggle({
     super.key,
     required this.label,
     required this.value,
@@ -780,8 +780,8 @@ class _GoodsIcon extends StatelessWidget {
 }
 
 /// A shield tile from the Shield Expansion.
-class _ShieldIcon extends StatelessWidget {
-  const _ShieldIcon({required this.size});
+class CobShieldIcon extends StatelessWidget {
+  const CobShieldIcon({super.key, required this.size});
 
   final double size;
 
@@ -796,8 +796,8 @@ class _ShieldIcon extends StatelessWidget {
 }
 
 /// A trade route tile: a long green strip.
-class _TradeRouteIcon extends StatelessWidget {
-  const _TradeRouteIcon({required this.size});
+class CobTradeRouteIcon extends StatelessWidget {
+  const CobTradeRouteIcon({super.key, required this.size});
 
   final double size;
 
@@ -812,8 +812,8 @@ class _TradeRouteIcon extends StatelessWidget {
 }
 
 /// A vine bonus tile from the Vineyards Expansion.
-class _VineBonusIcon extends StatelessWidget {
-  const _VineBonusIcon({required this.size});
+class CobVineBonusIcon extends StatelessWidget {
+  const CobVineBonusIcon({super.key, required this.size});
 
   /// The tile's height; it is 0.8 times as wide.
   final double size;

@@ -8,6 +8,7 @@ import '../../domain/models/player.dart';
 import '../../domain/models/player_score.dart';
 import '../../shared/dice/dice.dart';
 import '../../shared/player_colors.dart';
+import '../century/century_widgets.dart';
 import 'cob_config.dart';
 import 'cob_dice.dart';
 import 'cob_palette.dart';
@@ -15,6 +16,8 @@ import 'cob_duchy_randomizer_screen.dart';
 import 'cob_player_line.dart';
 import 'cob_quick_reference_screen.dart';
 import 'cob_scoring.dart';
+import 'cob_scoring_hints_screen.dart';
+import 'cob_setup_hints_screen.dart';
 import 'cob_starting_resources_screen.dart';
 import 'cob_tile_counts_screen.dart';
 import 'cob_state.dart';
@@ -24,6 +27,17 @@ class CastlesOfBurgundySpecialEditionGame extends BoardGame {
 
   static const idValue = 'castles_of_burgundy_se';
   static const coverAsset = 'assets/games/castles_of_burgundy/cover.webp';
+
+  /// Burgundy wine red, like the castle tiles.
+  static const wine = Color(0xFF7A2E3B);
+
+  /// Wine bands on parchment, for the hint pages.
+  static const style = CenturyStyleData(
+    coverAsset: coverAsset,
+    accent: wine,
+    dark: Color(0xFF451620),
+    paper: Color(0xFFF7F1E3),
+  );
 
   @override
   String get id => idValue;
@@ -59,7 +73,7 @@ class CastlesOfBurgundySpecialEditionGame extends BoardGame {
   IconData get icon => Icons.castle;
 
   @override
-  Color get accentColor => const Color(0xFF7A2E3B);
+  Color get accentColor => wine;
 
   @override
   int get minPlayers => 1;
@@ -75,6 +89,30 @@ class CastlesOfBurgundySpecialEditionGame extends BoardGame {
 
   @override
   Widget buildQuickReference() => const CobQuickReferenceScreen();
+
+  @override
+  List<String>? get hubTileOrder => const [
+    'hub-setup-hints',
+    'hub-duchy-randomizer',
+    'hub-starting-resources',
+    'hub-quick-reference',
+    'hub-dice',
+    'hub-scoring-hints',
+    'hub-tile-counts',
+    'hub-scoresheet',
+  ];
+
+  @override
+  bool get showSetupHints => true;
+
+  @override
+  Widget? buildSetupHints() => const CobSetupHintsScreen();
+
+  @override
+  bool get showScoringHints => true;
+
+  @override
+  Widget? buildScoringHints() => const CobScoringHintsScreen();
 
   @override
   bool get showStartingResources => true;

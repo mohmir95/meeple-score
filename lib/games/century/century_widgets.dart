@@ -1104,14 +1104,24 @@ class HexTile extends StatelessWidget {
         height: height,
         child: label == null
             ? null
-            : Center(
-                child: Text(
-                  label!,
-                  style: TextStyle(
-                    color: labelColor,
-                    fontWeight: FontWeight.w900,
-                    fontSize: size * 0.34,
-                    height: 1,
+            : Padding(
+                // A long label such as "16–23" shrinks to stay on one line
+                // inside the hexagon instead of wrapping.
+                padding: EdgeInsets.symmetric(horizontal: size * 0.12),
+                child: Center(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      label!,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: TextStyle(
+                        color: labelColor,
+                        fontWeight: FontWeight.w900,
+                        fontSize: size * 0.34,
+                        height: 1,
+                      ),
+                    ),
                   ),
                 ),
               ),

@@ -38,6 +38,8 @@ class GameCard extends StatelessWidget {
         : Theme.of(context).textTheme.titleLarge;
     final showEdition = context.l10n.has('${game.l10nPrefix}.edition');
     final inset = compact ? 10.0 : 16.0;
+    final hasDice = game.diceSet != null && game.isAvailable;
+    final hasExpansions = game.supportsExpansions && game.isAvailable;
     const gold = Color(0xFFF8E5B0);
 
     // The shadow sits outside the clip, so it never fills the corners.
@@ -142,19 +144,29 @@ class GameCard extends StatelessWidget {
                                     ],
                                   ),
                                 ),
-                                if (game.diceSet != null &&
-                                    game.isAvailable) ...[
+                                // The dice tag sits above the expansion tag,
+                                // so long titles keep the card's width.
+                                if (hasDice || hasExpansions) ...[
                                   const SizedBox(width: 8),
-                                  DiceTag(
-                                    key: ValueKey('home-dice-${game.id}'),
-                                  ),
-                                ],
-                                if (game.supportsExpansions &&
-                                    game.isAvailable) ...[
-                                  SizedBox(width: game.diceSet != null ? 6 : 8),
-                                  ExpansionTag(
-                                    key: ValueKey('home-expansion-${game.id}'),
-                                    count: game.supportedExpansions.length,
+                                  Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment: CrossAxisAlignment.end,
+                                    children: [
+                                      if (hasDice)
+                                        DiceTag(
+                                          key: ValueKey('home-dice-${game.id}'),
+                                        ),
+                                      if (hasDice && hasExpansions)
+                                        SizedBox(height: compact ? 6 : 8),
+                                      if (hasExpansions)
+                                        ExpansionTag(
+                                          key: ValueKey(
+                                            'home-expansion-${game.id}',
+                                          ),
+                                          count:
+                                              game.supportedExpansions.length,
+                                        ),
+                                    ],
                                   ),
                                 ],
                               ],
