@@ -89,6 +89,7 @@ flutter:
     - assets/games/sushi_go_party/cover.jpg
     - assets/games/sushi_go_party/cards/
     - assets/games/sushi_go_party/tiles/
+    - assets/games/cat_in_the_box/cover.webp
     - assets/games/alchemists/cover.png
     - assets/games/alchemists/logic/
     - assets/games/century_spice_road/cover.webp

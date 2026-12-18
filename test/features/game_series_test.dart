@@ -40,7 +40,7 @@ void main() {
 
   test('home groups every GWT edition into one entry, in place', () {
     final entries = HomeEntry.group(GameRegistry().games);
-    expect(entries, hasLength(12));
+    expect(entries, hasLength(13));
 
     final gwt = entries.first as SeriesEntry;
     expect(gwt.series, GameSeries.greatWesternTrail);
