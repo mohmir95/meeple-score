@@ -200,6 +200,10 @@ abstract class BoardGame {
   /// An extra text guide page (e.g. variant rules). Null hides the tile.
   Widget? buildGuide() => null;
 
+  /// A searchable list of the game's cards and how they score. Null hides
+  /// the hub tile.
+  Widget? buildCardIndex() => null;
+
   /// A page about an expansion's rules. Null hides the hub tile.
   Widget? buildExpansion() => null;
 
@@ -220,6 +224,12 @@ abstract class BoardGame {
   String? get onlineUrl => null;
 
   String get onlineTitleKey => 'hub.online';
+
+  IconData get onlineIcon => Icons.public_rounded;
+
+  /// The same content in several places, e.g. one app in two stores. With
+  /// more than one, tapping the tile lets the player choose.
+  List<OnlineLink> get onlineLinks => const [];
 
   /// False for games the app only helps set up: the hub drops the
   /// scoresheet tile.
@@ -312,4 +322,17 @@ abstract class BoardGame {
     final names = winningPlayers.map((player) => player.name).join(', ');
     return '$names tied!';
   }
+}
+
+/// One place the hub's online tile can open, such as an app store.
+class OnlineLink {
+  const OnlineLink({
+    required this.titleKey,
+    required this.url,
+    required this.icon,
+  });
+
+  final String titleKey;
+  final String url;
+  final IconData icon;
 }

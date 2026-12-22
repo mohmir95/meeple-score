@@ -138,10 +138,12 @@ class GameHubScreen extends StatelessWidget {
               _HubBanner(
                 key: const ValueKey('hub-online'),
                 title: l10n.t(game.onlineTitleKey),
-                icon: Icons.public_rounded,
+                icon: game.onlineIcon,
                 color: game.accentColor,
                 compact: compact,
-                onTap: () => openUrl(game.onlineUrl!),
+                onTap: () => game.onlineLinks.length > 1
+                    ? _chooseLink(context, game)
+                    : openUrl(game.onlineUrl!),
               ),
             if (game.diceSet != null)
               _HubBanner(
@@ -237,6 +239,21 @@ class GameHubScreen extends StatelessWidget {
                           ),
                         );
                       },
+              ),
+            if (game.buildCardIndex() != null)
+              _HubBanner(
+                key: const ValueKey('hub-card-index'),
+                title: l10n.t('hub.cardIndex'),
+                icon: Icons.style_outlined,
+                color: game.accentColor,
+                compact: compact,
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (context) => game.buildCardIndex()!,
+                    ),
+                  );
+                },
               ),
             if (game.showTileCounts)
               _HubBanner(
@@ -391,6 +408,44 @@ class GameHubScreen extends StatelessWidget {
         },
       ),
     );
+  }
+}
+
+/// Lets the player pick where the online tile goes, e.g. which app store.
+Future<void> _chooseLink(BuildContext context, BoardGame game) async {
+  final l10n = context.l10n;
+  final url = await showModalBottomSheet<String>(
+    context: context,
+    showDragHandle: true,
+    builder: (sheetContext) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+            child: Text(
+              l10n.t(game.onlineTitleKey),
+              style: Theme.of(
+                sheetContext,
+              ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w800),
+            ),
+          ),
+          for (final link in game.onlineLinks)
+            ListTile(
+              key: ValueKey('hub-online-${link.url}'),
+              leading: Icon(link.icon, color: game.accentColor),
+              title: Text(l10n.t(link.titleKey)),
+              trailing: const Icon(Icons.open_in_new_rounded),
+              onTap: () => Navigator.of(sheetContext).pop(link.url),
+            ),
+          const SizedBox(height: 12),
+        ],
+      ),
+    ),
+  );
+  if (url != null) {
+    openUrl(url);
   }
 }
 

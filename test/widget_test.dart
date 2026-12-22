@@ -7,6 +7,7 @@ import 'package:board_game_score_sheet/domain/models/player.dart';
 import 'package:board_game_score_sheet/features/home/game_card.dart';
 import 'package:board_game_score_sheet/games/castles_of_burgundy/cob_game.dart';
 import 'package:board_game_score_sheet/features/home/game_series_card.dart';
+import 'package:board_game_score_sheet/games/forest_shuffle/forest_shuffle_game.dart';
 import 'package:board_game_score_sheet/features/play/play_screen.dart';
 import 'package:board_game_score_sheet/games/great_western_trail/gwt_2e_game.dart';
 import 'package:board_game_score_sheet/games/great_western_trail/gwt_argentina_game.dart';
@@ -199,7 +200,7 @@ void main() {
     await pumpUntilFound(tester, find.text('Great Western Trail\nGames'));
 
     final cards = _homeBanners;
-    expect(cards, findsNWidgets(13));
+    expect(cards, findsNWidgets(14));
     final first = tester.getRect(cards.first);
     final rowStart = tester.getRect(cards.at(3));
     expect(rowStart.top, greaterThan(first.bottom));
@@ -1280,6 +1281,7 @@ void main() {
       const GreatWesternTrailGame().id: 2,
       const GreatWesternTrailSecondEditionGame().id: 1,
       const CastlesOfBurgundySpecialEditionGame().id: 8,
+      ForestShuffleGame().id: 3,
     });
   });
 

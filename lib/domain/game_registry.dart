@@ -2,6 +2,7 @@ import 'board_game.dart';
 import '../games/alchemists/alchemists_game.dart';
 import '../games/castles_of_burgundy/cob_game.dart';
 import '../games/cat_in_the_box/cat_in_the_box_game.dart';
+import '../games/forest_shuffle/forest_shuffle_game.dart';
 import '../games/century/century_east_to_west_all_game.dart';
 import '../games/century/century_east_to_west_ew_game.dart';
 import '../games/century/century_east_to_west_game.dart';
@@ -48,6 +49,7 @@ class GameRegistry {
               StoneAgeGame(),
               SushiGoPartyGame(),
               CatInTheBoxGame(),
+              ForestShuffleGame(),
               ShelfieStackerGame(),
               TuringMachineGame(),
               AlchemistsGame(),

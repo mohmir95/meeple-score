@@ -16,7 +16,7 @@ class AlchemistsGame extends BoardGame {
   const AlchemistsGame();
 
   static const idValue = 'alchemists';
-  static const coverAsset = 'assets/games/alchemists/cover.png';
+  static const coverAsset = 'assets/games/alchemists/cover.webp';
   static const purple = Color(0xFF6B3A9E);
 
   @override

@@ -21,7 +21,7 @@ class TakenokoGame extends BoardGame {
   const TakenokoGame();
 
   static const idValue = 'takenoko';
-  static const coverAsset = 'assets/games/takenoko/cover.jpg';
+  static const coverAsset = 'assets/games/takenoko/cover.webp';
 
   /// Bamboo green, like the rulebook's shoots.
   static const bamboo = Color(0xFF4E8A3A);
