@@ -20,7 +20,7 @@ class ShelfieStackerGame extends BoardGame {
   const ShelfieStackerGame();
 
   static const idValue = 'shelfie_stacker';
-  static const coverAsset = 'assets/games/shelfie_stacker/cover.jpg';
+  static const coverAsset = 'assets/games/shelfie_stacker/cover.webp';
 
   @override
   String get id => idValue;

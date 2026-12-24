@@ -78,7 +78,7 @@ class TakenokoGame extends BoardGame {
 
   /// The cover is 917×900.
   @override
-  double get coverAspectRatio => 917 / 900;
+  double get coverAspectRatio => 1;
 
   @override
   bool get showScoresheet => false;

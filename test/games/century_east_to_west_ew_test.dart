@@ -124,7 +124,7 @@ void main() {
       }
       // Forts give no Bonus tiles in this game.
       await tester.tap(find.byKey(const ValueKey('nw-locations-collapsible')));
-      await tester.pumpAndSettle();
+      await pumpFor(tester);
       expect(find.byKey(const ValueKey('nw-play-fort')), findsOneWidget);
       expect(
         find.descendant(

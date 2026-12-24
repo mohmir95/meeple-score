@@ -115,7 +115,7 @@ void main() {
       final fort = find.byKey(const ValueKey('nw-play-fort'));
       expect(fort, findsNothing);
       await tester.tap(find.byKey(const ValueKey('nw-locations-collapsible')));
-      await tester.pumpAndSettle();
+      await pumpFor(tester);
       expect(fort, findsOneWidget);
       expect(
         find.descendant(
@@ -134,7 +134,7 @@ void main() {
       expect(find.byKey(const ValueKey('etwall-play-move')), findsNothing);
       await tester.ensureVisible(ewBox);
       await tester.tap(ewBox);
-      await tester.pumpAndSettle();
+      await pumpFor(tester);
       for (final key in ewKeys) {
         expect(
           find.descendant(of: ewBox, matching: find.byKey(ValueKey(key))),

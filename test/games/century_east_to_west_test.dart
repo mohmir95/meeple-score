@@ -113,7 +113,7 @@ void main() {
       final fort = find.byKey(const ValueKey('nw-play-fort'));
       expect(fort, findsNothing);
       await tester.tap(find.byKey(const ValueKey('nw-locations-collapsible')));
-      await tester.pumpAndSettle();
+      await pumpFor(tester);
       expect(fort, findsOneWidget);
       expect(
         find.descendant(

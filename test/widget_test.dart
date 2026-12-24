@@ -200,7 +200,7 @@ void main() {
     await pumpUntilFound(tester, find.text('Great Western Trail\nGames'));
 
     final cards = _homeBanners;
-    expect(cards, findsNWidgets(14));
+    expect(cards, findsNWidgets(15));
     final first = tester.getRect(cards.first);
     final rowStart = tester.getRect(cards.at(3));
     expect(rowStart.top, greaterThan(first.bottom));

@@ -79,10 +79,10 @@ flutter:
     - assets/games/great_western_trail_new_zealand/bonus_cards/
     - assets/games/lost_ruins_of_arnak/cover.webp
     - assets/games/castles_of_burgundy/cover.webp
-    - assets/games/shelfie_stacker/cover.jpg
+    - assets/games/shelfie_stacker/cover.webp
     - assets/games/turing_machine/cover.webp
     - assets/games/turing_machine/note_sheet.jpg
-    - assets/games/splendor/cover.jpg
+    - assets/games/splendor/cover.webp
     - assets/games/project_l/cover.webp
     - assets/games/takenoko/cover.webp
     - assets/games/stone_age/cover.jpg
@@ -93,6 +93,9 @@ flutter:
     - assets/games/forest_shuffle/cover.webp
     - assets/games/forest_shuffle/rules/
     - assets/games/forest_shuffle/symbols/
+    - assets/games/new_york_zoo/cover.webp
+    - assets/games/new_york_zoo/animals/
+    - assets/games/new_york_zoo/setup/
     - assets/games/alchemists/cover.webp
     - assets/games/alchemists/logic/
     - assets/games/century_spice_road/cover.webp

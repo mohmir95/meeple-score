@@ -14,7 +14,7 @@ class SplendorGame extends BoardGame {
   const SplendorGame();
 
   static const idValue = 'splendor';
-  static const coverAsset = 'assets/games/splendor/cover.jpg';
+  static const coverAsset = 'assets/games/splendor/cover.webp';
   static const navy = Color(0xFF1D4F91);
 
   @override
